@@ -61,8 +61,5 @@
   },
   "engines": {
     "node": ">=8.10.0"
-  },
-  "resolutions": {
-    "brace-expansion": "^5.0.8"
   }
 }

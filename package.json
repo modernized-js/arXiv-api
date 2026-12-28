@@ -31,7 +31,6 @@
   },
   "homepage": "https://github.com/modernized-js/arXiv-api#readme",
   "dependencies": {
-    "brace-expansion": "^5.1.6",
     "fast-xml-parser": "^5.12.1"
   },
   "devDependencies": {

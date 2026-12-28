@@ -89,4 +89,22 @@ describe("arXiv search tests", () => {
       fetchMock.mockRestore();
     }
   });
+
+  it("throws when arXiv answers with an error", async () => {
+    const fetchMock = jest
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        new Response(
+          "<feed><entry><title>Error</title><summary>incorrect id format</summary></entry></feed>",
+          { status: 400 },
+        ),
+      );
+    try {
+      await expect(
+        search({ searchQueryParams: [{ include: [{ name: "GAN" }] }] }),
+      ).rejects.toThrow(/^arXiv answered with status 400: http.*all:GAN/);
+    } finally {
+      fetchMock.mockRestore();
+    }
+  });
 });

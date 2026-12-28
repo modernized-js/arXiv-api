@@ -2,6 +2,7 @@ import { PREFIXES, SEPARATORS, SORT_BY, SORT_ORDER } from "./constants";
 import { parseFeed, type ArxivFeed } from "./parseFeed";
 
 export type {
+  ArxivAuthor,
   ArxivCategory,
   ArxivEntry,
   ArxivFeed,
@@ -95,16 +96,18 @@ async function search({
     );
   }
   const searchQuery = searchQueryParams.map(parseTags).join(SEPARATORS.OR);
-  const response = await fetch(
-    get_arxiv_url({
-      searchQuery,
-      sortBy,
-      sortOrder,
-      start,
-      maxResults,
-    }),
-  );
-
+  const url = get_arxiv_url({
+    searchQuery,
+    sortBy,
+    sortOrder,
+    start,
+    maxResults,
+  });
+  const response = await fetch(url);
+  // arXiv describes an error as a feed with one entry, which would look like a paper.
+  if (!response.ok) {
+    throw new Error(`arXiv answered with status ${response.status}: ${url}`);
+  }
   return parseFeed(await response.text());
 }
 

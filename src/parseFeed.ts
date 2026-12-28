@@ -12,13 +12,18 @@ export type ArxivCategory = {
   scheme?: string;
 };
 
+export type ArxivAuthor = {
+  name: string;
+  affiliation?: string[];
+};
+
 export type ArxivEntry = {
   id: string;
   title: string;
   summary: string;
   published: string;
   updated: string;
-  authors: { name: string }[];
+  authors: ArxivAuthor[];
   doi?: string;
   comment?: string;
   journalReference?: string;
@@ -36,9 +41,15 @@ export type ArxivFeed = {
 
 type RawEntry = Omit<
   ArxivEntry,
-  "authors" | "journalReference" | "primaryCategory" | "categories" | "links"
+  | "authors"
+  | "doi"
+  | "journalReference"
+  | "primaryCategory"
+  | "categories"
+  | "links"
 > & {
-  author?: { name: string }[];
+  author?: ArxivAuthor[];
+  doi?: string[];
   journal_ref?: string;
   primary_category?: ArxivCategory;
   category?: ArxivCategory[];
@@ -54,7 +65,14 @@ type RawDocument = {
   };
 };
 
-const REPEATED_TAGS = ["entry", "author", "category", "link"];
+const REPEATED_TAGS = [
+  "entry",
+  "author",
+  "affiliation",
+  "category",
+  "doi",
+  "link",
+];
 // The parser removes the namespace prefix from the result, but not from this path.
 const PATHS_WITH_ATTRIBUTES = /[.:](category|primary_category|link)$/;
 
@@ -74,7 +92,8 @@ const toEntry = (raw: RawEntry): ArxivEntry => ({
   published: raw.published,
   updated: raw.updated,
   authors: raw.author ?? [],
-  doi: raw.doi,
+  // arXiv separates several DOIs with a space where it shows them as text.
+  doi: raw.doi?.join(" "),
   comment: raw.comment,
   journalReference: raw.journal_ref,
   primaryCategory: raw.primary_category,

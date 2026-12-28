@@ -86,6 +86,37 @@ describe("parseFeed", () => {
     expect(entries[1]?.doi).toBeUndefined();
   });
 
+  it("keeps the shape of the fields when a tag is single, repeated or has attributes", () => {
+    const { entries } = parseFeed(
+      feedOf(
+        `<entry>
+          <title type="html">T</title>
+          <link href="https://arxiv.org/abs/1"/>
+          <arxiv:doi>10.1/a</arxiv:doi>
+          <arxiv:doi>10.1/b</arxiv:doi>
+        </entry>`,
+        `<entry>
+          <author><name>A</name><arxiv:affiliation>X</arxiv:affiliation></author>
+          <author>
+            <name>B</name>
+            <arxiv:affiliation>X</arxiv:affiliation>
+            <arxiv:affiliation>Y</arxiv:affiliation>
+          </author>
+        </entry>`,
+      ),
+    );
+    expect(entries[0]).toMatchObject({
+      title: "T",
+      authors: [],
+      links: [{ href: "https://arxiv.org/abs/1" }],
+      doi: "10.1/a 10.1/b",
+    });
+    expect(entries[1]?.authors).toEqual([
+      { name: "A", affiliation: ["X"] },
+      { name: "B", affiliation: ["X", "Y"] },
+    ]);
+  });
+
   it("returns no entries for an empty feed or another document", () => {
     expect(parseFeed(feedOf()).entries).toEqual([]);
     ["", "<feed/>", "<html><body>Bad gateway</body></html>"].forEach((xml) =>

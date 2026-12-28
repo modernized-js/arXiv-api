@@ -10,7 +10,4 @@
 
 - `src/parseFeed.ts` turns the XML into typed results. Tags that can repeat are always lists, attributes are kept where arXiv uses them, and text stays text.
 - The tests use the format of a real response and compare with values written in the test. `-u` is gone.
-
-## Not included
-
-An error status from arXiv still looks like a search without results.
+- An error status from arXiv throws. arXiv describes the error in a feed with one entry, which would otherwise look like a paper.

@@ -72,7 +72,9 @@ const papers = search({
 
 It returns `{ totalResults, startIndex, itemsPerPage, entries }`. Each entry has:
 * id, title, summary, published, updated - Text.
-* authors [{name}]
+* authors [{name, affiliation}] - The affiliation is a list, or undefined.
 * categories [{term, scheme}], primaryCategory {term}
 * links [{href, rel, type, title}]
-* doi, comment, journalReference - Text, or undefined when arXiv does not give them.
+* doi, comment, journalReference - Text, or undefined when arXiv does not give them. Several DOIs are separated by a space.
+
+It throws when arXiv answers with an error status.

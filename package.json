@@ -7,7 +7,7 @@
     "access": "public"
   },
   "scripts": {
-    "test": "jest -u ./src/index.test.ts",
+    "test": "jest ./src",
     "test:coverage": "jest ./dist/index.test.js --coverage",
     "build": "tsc",
     "typecheck": "tsc --noEmit",

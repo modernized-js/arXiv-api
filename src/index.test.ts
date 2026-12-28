@@ -1,32 +1,4 @@
 import { describe, it, expect, jest } from "@jest/globals";
-
-const mockResponse = {
-  feed: {
-    entry: [
-      {
-        id: ["PAPER_ID"],
-        updated: ["UPDATED"],
-        published: ["PUBLISHED"],
-        title: ["TITLE"],
-        summary: ["SUMMARY"],
-        author: [{ name: ["AUTHOR1"] }, { name: ["AUTHOR2"] }],
-        link: [
-          { $: { title: "TITLE", href: "URL", rel: "REL", type: "TYPE" } },
-        ],
-        category: [{ $: "CATEGORY" }],
-      },
-    ],
-  },
-};
-
-const mockXmlPromisify = jest.fn(() => Promise.resolve(mockResponse));
-
-jest.mock("fast-xml-parser");
-jest.mock("util", () => ({
-  promisify: jest.fn(() => mockXmlPromisify),
-}));
-
-// import later for mock
 import search from "./index";
 
 describe("arXiv search tests", () => {
@@ -40,7 +12,9 @@ describe("arXiv search tests", () => {
         ],
         sortBy: "SORT_BY",
       }),
-    ).rejects.toMatchSnapshot();
+    ).rejects.toThrow(
+      "unsupported sort by option. should be one of: relevance lastUpdatedDate submittedDate",
+    );
   });
   it("should throw error - unsupported sortOrder", async () => {
     await expect(
@@ -52,7 +26,9 @@ describe("arXiv search tests", () => {
         ],
         sortOrder: "SORT_ORDER",
       }),
-    ).rejects.toMatchSnapshot();
+    ).rejects.toThrow(
+      "unsupported sort order option. should be one of: ascending descending",
+    );
   });
   it("should throw error - include tags empty", async () => {
     await expect(
@@ -63,7 +39,7 @@ describe("arXiv search tests", () => {
           },
         ],
       }),
-    ).rejects.toMatchSnapshot();
+    ).rejects.toThrow("include is a mandatory field");
   });
   it("should throw error - tag name is empty", async () => {
     await expect(
@@ -74,7 +50,7 @@ describe("arXiv search tests", () => {
           },
         ],
       }),
-    ).rejects.toMatchSnapshot();
+    ).rejects.toThrow("you must specify tag name");
   });
   it("should throw error - unsupported tag prefix", async () => {
     await expect(
@@ -85,6 +61,32 @@ describe("arXiv search tests", () => {
           },
         ],
       }),
-    ).rejects.toMatchSnapshot();
+    ).rejects.toThrow("unsupported prefix: pre");
+  });
+
+  it("asks arXiv for the query and returns the parsed feed", async () => {
+    const fetchMock = jest
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        new Response("<feed><entry><id>PAPER_ID</id></entry></feed>"),
+      );
+    try {
+      const result = await search({
+        searchQueryParams: [
+          {
+            include: [{ name: "GAN", prefix: "ti" }],
+            exclude: [{ name: "RNN" }],
+          },
+        ],
+        sortBy: "relevance",
+        maxResults: 1,
+      });
+      expect(result.entries.map(({ id }) => id)).toEqual(["PAPER_ID"]);
+      expect(fetchMock).toHaveBeenCalledWith(
+        "http://export.arxiv.org/api/query?search_query=ti:GAN+ANDNOT+all:RNN&start=0&max_results=1&sortBy=relevance",
+      );
+    } finally {
+      fetchMock.mockRestore();
+    }
   });
 });

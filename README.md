@@ -69,3 +69,10 @@ const papers = search({
 * maxResults - The number of results returned by the query.
 * sortBy - Can be "relevance", "lastUpdatedDate", "submittedDate".
 * sortOrder - Can be either "ascending" or "descending".
+
+It returns `{ totalResults, startIndex, itemsPerPage, entries }`. Each entry has:
+* id, title, summary, published, updated - Text.
+* authors [{name}]
+* categories [{term, scheme}], primaryCategory {term}
+* links [{href, rel, type, title}]
+* doi, comment, journalReference - Text, or undefined when arXiv does not give them.

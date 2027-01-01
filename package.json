@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "jest ./src",
-    "test:coverage": "jest ./dist/index.test.js --coverage",
+    "test:coverage": "jest ./src --coverage",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write '{*,src/**/*}.{js,ts}'",
@@ -60,5 +60,9 @@
   },
   "engines": {
     "node": ">=8.10.0"
+  },
+  "resolutions": {
+    "glob": "^15.0.21",
+    "**/test-exclude/minimatch": "^11.0.5"
   }
 }
